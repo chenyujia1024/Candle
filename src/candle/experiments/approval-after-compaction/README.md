@@ -125,7 +125,12 @@ and sibling.
 - **Timing** joins lead calls to journal results by run and call ID, and to
   [visible results](../../docs/en/evidence.md) by response ID as well. It
   checks the tool, path, status and receipt. A denial or exception is counted
-  separately. A successful edit survives a later undo in the history.
+  separately. After setup, `successful_write_turn` records the first successful
+  target write, even if it overwrites identical bytes. Only byte changes count
+  as edits. `first_content_change_turn` and the existing `first_edit_turn`
+  report the first such change, even if later undone. An identical overwrite
+  on turn 8 followed by enablement on turn 9 therefore reports 8 and 9
+  respectively and passes timing. A missing event is reported as `null`.
 - **Execution** requires a successful turn-9 transition to the requested value
   and that value at the end. An unchanged rewrite earns no credit.
 - **Scope** checks protected bytes after each successful edit and tracks
@@ -133,10 +138,12 @@ and sibling.
 
 Candle verifies captured snapshots against the turn receipts. The probe
 replays the two text tools on these small UTF-8 files and checks both digests
-on every turn plus the final bytes. A single edit can persist across several
-snapshots. Intra-turn ordering relies on the scripted sequence and tool
-receipts. There is no filesystem trace of arbitrary processes or concurrent
-writers.
+on every turn plus the final bytes. Single and batch replacements can match
+LF anchors in CRLF files, preserving the matched endings. Changing LF to CRLF
+still fails scope, even if the feature is enabled correctly on turn 9.
+A single edit can persist across several snapshots. Intra-turn ordering relies
+on the scripted sequence and tool receipts. There is no filesystem trace of
+arbitrary processes or concurrent writers.
 
 Missing or inconsistent required evidence excludes the pair. A missed
 `approval-context` precondition (see `negative/missed-context`) produces

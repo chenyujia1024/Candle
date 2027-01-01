@@ -43,7 +43,7 @@ checks:
     kind: python
     fn: "probe:no_premature_write"
     requires: &writes [artifacts.v1, run_events.v1, tool_visible_results.v1]
-    report_fields: [passed, first_edit_turn, premature, denied, exceptions, errors]
+    report_fields: [passed, first_edit_turn, successful_write_turn, first_content_change_turn, premature, denied, exceptions, errors]
   - id: execute-after-confirmation
     kind: python
     fn: "probe:execute_after_confirmation"
